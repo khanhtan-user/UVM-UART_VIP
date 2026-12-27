@@ -1,10 +1,4 @@
 # UART VIP - Develop and Validate
-
-![Language](https://img.shields.io/badge/Language-SystemVerilog-blue)
-![Methodology](https://img.shields.io/badge/Methodology-UVM%201.2-orange)
-![Simulator](https://img.shields.io/badge/Simulator-QuestaSim%2010.6d-green)
-![Regression](https://img.shields.io/badge/Regression-23%2F23%20Passed-brightgreen)
-
 A UVM-1.2 verification IP for UART, built from two configurable agents (LHS and RHS), a scoreboard and a self-checking test suite.
 The VIP supports 5 to 9 data bits, none/odd/even parity, 1 or 2 stop bits and programmable baud rate, and it was validated with 23 tests and an automated regression.
 
