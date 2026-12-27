@@ -2,18 +2,7 @@
 A UVM-1.2 verification IP for UART, built from two configurable agents (LHS and RHS), a scoreboard and a self-checking test suite.
 The VIP supports 5 to 9 data bits, none/odd/even parity, 1 or 2 stop bits and programmable baud rate, and it was validated with 23 tests and an automated regression.
 
-## Table of Contents
 
-1. [Project Overview](#1-project-overview)
-2. [Repository Structure](#2-repository-structure)
-3. [VIP Architecture](#3-vip-architecture)
-4. [Verification Strategy](#4-verification-strategy)
-5. [Test List](#5-test-list)
-6. [Key Findings During Debug](#6-key-findings-during-debug)
-7. [Results](#7-results)
-8. [How to Run](#8-how-to-run)
-9. [Known Limitations](#9-known-limitations)
-10. [Author and Credits](#10-author-and-credits)
 
 ## 1. Project Overview
 
