@@ -234,7 +234,7 @@ make wave
 
 # 4. Run the full regression, then read the report
 rm -f log/*            # old logs would be counted in the report
-perl regress.pl
+./regress.pl
 cat regress.rpt
 
 # 5. Re-generate the report only
