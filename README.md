@@ -1,129 +1,72 @@
-# UART VIP — UVM Development and Validation
+# UART VIP — Who verifies the verifier?
 
-![Language](https://img.shields.io/badge/Language-SystemVerilog-blue) ![Methodology](https://img.shields.io/badge/Methodology-UVM--1.2-orange) ![Simulator](https://img.shields.io/badge/Simulator-QuestaSim%2010.6d-green) ![Testcases](https://img.shields.io/badge/Testcases-23-lightgrey)
+A UVM-1.2 UART Verification IP written in SystemVerilog, together with the environment that proves it can be trusted.
 
-A reusable UART Verification IP, validated by connecting two instances of it (LHS and RHS) back to back. It covers configurable frame formats, full-duplex traffic, error scenarios and on-the-fly reconfiguration.
-
-## Contents
-
-1. [Overview](#1-overview)
-2. [UART Frame and Configuration](#2-uart-frame-and-configuration)
-3. [Testbench Architecture](#3-testbench-architecture)
-4. [Test List](#4-test-list)
-5. [Debugging Notes](#5-debugging-notes)
-6. [Results](#6-results)
-7. [Repository Structure](#7-repository-structure)
-8. [How to Run](#8-how-to-run)
-9. [Author](#9-author)
-
-## 1. Overview
-
-| Item | Detail |
-|---|---|
-| Deliverable | UART VIP (agent, driver, monitor, sequencer, config, transaction) |
-| Validation | 2 agents, scoreboard, 2 sequences, 23 testcases, verification plan |
-| DUT | `uart_dut`: two crossed wires with no UART logic, so the tests check the VIP itself |
-| Modes | Active and passive agent |
-
-## 2. UART Frame and Configuration
-
-```
-idle  START   D0 ... Dn (LSB first)   [PARITY]   STOP (1 or 2)   idle
- 1      0          5 to 9 bits        optional         1          1
-```
-
-| Field in `uart_configuration` | Values |
-|---|---|
-| `data_width` | 5 to 9 |
-| `parity_mode` | none, odd, even |
-| `num_of_stop_bit` | 1, 2 |
-| `baud_rate` | tested at 4800, 9600, 19200, 57600, 115200 |
-
-The interface has only `tx` and `rx`. There is no clock: bit timing is derived from `baud_rate`.
-
-## 3. Testbench Architecture
+The DUT here is just two crossed wires. That is intentional: with no UART logic in between, any wrong bit or missed error comes from the VIP.
 
 ```mermaid
 flowchart LR
-  subgraph TEST[uart_base_test]
-    subgraph ENV[uart_env]
-      L[LHS agent<br/>sequencer, driver, monitor]
-      R[RHS agent<br/>sequencer, driver, monitor]
-      SB[uart_scoreboard]
-      L -- driver + monitor --> SB
-      R -- driver --> SB
-    end
-  end
-  L <--> DUT[uart_dut<br/>crossed wires]
-  DUT <--> R
+  S([sequence]) --> LD[LHS driver]
+  LD == serial line ==> RM[RHS monitor]
+  RD[RHS driver] == serial line ==> LM[LHS monitor]
+  LD -. what was requested .-> SB{{scoreboard}}
+  RD -. what was requested .-> SB
+  LM -. what was seen .-> SB
 ```
 
-| Component | File | Role |
+**Supports** 5–9 data bits · none/odd/even parity · 1–2 stop bits · 4800–115200 baud · full duplex · active/passive agent · runtime reconfiguration
+
+## What is checked, and how
+
+| Question | Evidence | Tests |
 |---|---|---|
-| Driver | `uart_vip/uart_driver.sv` | Serializes a transaction onto `tx` and publishes the request |
-| Monitor | `uart_vip/uart_monitor.sv` | Rebuilds frames from `tx`/`rx`, filters start-bit glitches, checks parity and stop bits |
-| Agent | `uart_vip/uart_agent.sv` | Builds the driver and sequencer only in active mode |
-| Scoreboard | `tb/uart_scoreboard.sv` | Compares requested data with the LHS monitor in both directions |
-| Base test | `testcases/uart_base_test.sv` | Creates the configurations, interfaces and environment |
+| Are bits sent in the right order and width? | Scoreboard, waveform | `bit_order`, `data_width`, `data_9bit`, `data_pattern` |
+| Are parity and stop bits correct? | Monitor checks, waveform | `parity_mode`, `parity_width_mask`, `stop_bit`, `frame_length_corner` |
+| Is timing right at each baud rate? | Scoreboard, bit period on waveform | `baud_rate_sweep`, `frame_baud_cross` |
+| Can both directions run at once? | Scoreboard queues | `full_duplex_*`, `back_to_back`, `inter_frame_idle` |
+| Does a passive agent only listen? | Test-level FIFO | `passive_agent_monitor` |
+| Are bad frames noticed? | Error injection by config mismatch | `parity_error`, `framing_error`, `baud_rate_mismatch` |
+| Does it survive change and load? | Scoreboard | `reconfig_on_the_fly`, `cross_config_random`, `full_duplex_stress` |
 
-## 4. Test List
+## Two bugs that taught me something
 
-| Group | Tests (prefix `uart_`, suffix `_test`) |
-|---|---|
-| Basic | basic, passive_agent_monitor |
-| Frame format | bit_order, data_width, data_9bit, parity_mode, parity_width_mask, stop_bit, frame_length_corner, data_pattern |
-| Baud rate | baud_rate_sweep, frame_baud_cross |
-| Traffic | one_direction, full_duplex_overlap, back_to_back, inter_frame_idle, full_duplex_random |
-| Error | parity_error, framing_error, baud_rate_mismatch |
-| Reconfiguration | reconfig_on_the_fly |
-| Random / stress | cross_config_random, full_duplex_stress |
-
-## 5. Debugging Notes
-
-**Framing error affects the next frame.** When the receiver expects 2 stop bits and the sender drives 1, the second stop-bit sample lands on the next start bit. The receiver loses alignment, so a data mismatch can follow the framing error.
-
-**Baud mismatch may raise no error.** With a fast sender (115200) and a slow receiver (9600), most start edges are rejected as glitches and a corrupted frame can still have a valid stop bit. Error count alone is not enough; received data must be compared.
-
-**Undriven line in passive mode.** A passive agent has no driver, so its `tx` stays `X`. The passive test drives it to the idle level.
-
-## 6. Results
-
-<!-- Paste the summary from sim/regress.rpt after a clean regression -->
-
-<!-- Add waveform captures: docs/waveform_frame.png, docs/waveform_framing_error.png -->
-
-## 7. Repository Structure
+### One wrong stop bit, two errors
 
 ```
-.
-├── rtl/          uart_dut.sv
-├── uart_vip/     VIP components, uart_pkg.sv, uart_vip.f
-├── tb/           testbench.sv, env, scoreboard, env_pkg.sv
-├── sequences/    send and data-list sequences, seq_pkg.sv
-├── testcases/    base test, send test (template), 23 tests, test_pkg.sv
-└── sim/          Makefile, file lists, regress.pl, regress.cfg, project_env.bash
+sender   (1 stop) : [ frame 1 ][S]         [start][ frame 2 ]
+receiver (2 stop) : [ frame 1 ][S1][S2]
+                                    ^ samples the next start bit
 ```
 
-## 8. How to Run
+The receiver reports a framing error, then loses alignment and misreads frame 2. The data mismatch is a symptom, not a second bug.
 
-Requires Questa Sim, Perl and GNU Make.
+### A test that passed while receiving garbage
+
+Sending at 115200 to a receiver set to 9600 produced **no error at all**: most start edges were filtered as glitches, and the one corrupted frame had a valid-looking stop bit.
+
+> Lesson: "zero errors" is not proof. Check that the expected data actually arrived.
+
+## Try it
 
 ```bash
-cd sim
-source project_env.bash
+cd sim && source project_env.bash
 make build
 make run TESTNAME=uart_basic_test
-make run TESTNAME=uart_full_duplex_random_test SEED=random
-make wave
-
-rm -f log/*        # clear old logs before a regression
-perl regress.pl    # writes regress.rpt
+perl regress.pl        # full regression, report in regress.rpt
 ```
 
-Error tests print `UVM_ERROR` messages on purpose.
+Requires Questa Sim 10.6d, Perl and GNU Make. Error tests print `UVM_ERROR` on purpose.
 
-## 9. Author
+## Map
 
-**Trần Hồ Khánh Tân** — IC Design and Verification, FPT University.
+`uart_vip/` the IP · `tb/` environment and scoreboard · `sequences/` stimulus · `testcases/` 23 tests · `rtl/` loopback DUT · `sim/` scripts
 
-The project template (Makefile, regression scripts, file lists, package skeletons, testbench top, DUT, `uart_if`, `uart_send_test`) comes from the ICTC course; original author headers are kept.
+## Limits and next steps
+
+- Add error injection inside the driver instead of relying on config mismatch.
+- Connect the RHS monitor to the scoreboard.
+- Add functional coverage for the frame configurations.
+
+---
+
+**Trần Hồ Khánh Tân** · IC Design and Verification, FPT University. Built on the ICTC course project template (scripts, testbench top, DUT, interface, package skeletons, `uart_send_test`).
