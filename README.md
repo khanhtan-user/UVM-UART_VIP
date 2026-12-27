@@ -1,7 +1,7 @@
 # UART VIP - Develop and Validate
+
 A UVM-1.2 verification IP for UART, built from two configurable agents (LHS and RHS), a scoreboard and a self-checking test suite.
 The VIP supports 5 to 9 data bits, none/odd/even parity, 1 or 2 stop bits and programmable baud rate, and it was validated with 23 tests and an automated regression.
-
 
 
 ## 1. Project Overview
@@ -63,6 +63,11 @@ project2/
 
 ## 3. VIP Architecture
 
+<!-- Add your own drawing here (draw.io, PowerPoint...). Put the image in docs/img/ and remove the comment marks.
+![VIP component diagram](docs/img/vip_components.png)
+*Main VIP components: agent (sequencer, driver, monitor), configuration, transaction and interface.*
+-->
+
 ```text
                      uart_base_test (test)
                             |
@@ -78,6 +83,11 @@ project2/
         |                   |
         +----- uart_dut ----+   (crossed wires)
 ```
+
+<!-- Add your own testbench drawing here.
+![Testbench structure](docs/img/testbench_structure.png)
+*Testbench: test, env, two agents, scoreboard, interfaces and DUT.*
+-->
 
 | Component | File | Responsibility |
 |---|---|---|
@@ -111,36 +121,19 @@ project2/
 
 ## 5. Test List
 
-<details>
-<summary><b>23 tests, grouped as in the verification plan (click to expand)</b></summary>
+23 tests in 7 groups, in the order of the verification plan.
 
-| ID | Test | What it checks |
-|---|---|---|
-| 1.1 | `uart_basic_test` | One frame in each direction at 9600 8N1 with fixed data. |
-| 1.2 | `uart_passive_agent_monitor_test` | RHS agent set to passive; its monitor still observes all 5 frames sent by the LHS. |
-| 2.1 | `uart_bit_order_test` | Data is sent LSB first (0x96). |
-| 2.2 | `uart_data_width_test` | Data widths 5 to 8. |
-| 2.3 | `uart_data_9bit_test` | 9-bit data, including 0x100 and 0x0FF. |
-| 2.4 | `uart_parity_mode_test` | No parity, odd parity and even parity. |
-| 2.5 | `uart_parity_width_mask_test` | Odd and even parity with 5 to 7 data bits, upper bits masked. |
-| 2.6 | `uart_stop_bit_test` | 1 and 2 stop bits. |
-| 2.7 | `uart_frame_length_corner_test` | Shortest and longest frames (5N1, 8O2, 9N2). |
-| 2.8 | `uart_data_pattern_test` | 0x00, 0xFF, 0x55, 0xAA and walking-one patterns. |
-| 3.1 | `uart_baud_rate_sweep_test` | 4800, 9600, 19200, 57600, 115200 baud. |
-| 3.2 | `uart_frame_baud_cross_test` | Frame formats crossed with 9600 and 115200 baud. |
-| 4.1 | `uart_one_direction_test` | LHS to RHS, then RHS to LHS. |
-| 4.2 | `uart_full_duplex_overlap_test` | Both directions sent at the same time. |
-| 4.3 | `uart_back_to_back_test` | Frames with no idle time between them. |
-| 4.4 | `uart_inter_frame_idle_test` | Idle gaps of 0.3, 0.5, 1.7 and 6 bit times between frames. |
-| 4.5 | `uart_full_duplex_random_test` | Full duplex with a random gap of 0 to 3 bit times per frame. |
-| 5.1 | `uart_parity_error_test` | LHS even and RHS odd parity: monitor reports parity errors, then the link recovers. |
-| 5.2 | `uart_framing_error_test` | Different stop bit lengths: monitor reports a framing error, then recovers. |
-| 5.3 | `uart_baud_rate_mismatch_test` | Different baud rates on the two sides, then recovery with equal baud. |
-| 6.1 | `uart_reconfig_on_the_fly_test` | Switch from 9600 8N1 to 115200 7E2 between frames. |
-| 7.1 | `uart_cross_config_random_test` | 10 random configurations (width, baud, stop, parity), 5 frames each way. |
-| 7.2 | `uart_full_duplex_stress_test` | 100 rounds of simultaneous random frames with random gaps. |
+| Group | Tests (prefix `uart_`, suffix `_test`) |
+|---|---|
+| Basic | basic, passive_agent_monitor |
+| Frame format | bit_order, data_width, data_9bit, parity_mode, parity_width_mask, stop_bit, frame_length_corner, data_pattern |
+| Baud rate | baud_rate_sweep, frame_baud_cross |
+| Traffic | one_direction, full_duplex_overlap, back_to_back, inter_frame_idle, full_duplex_random |
+| Error conditions | parity_error, framing_error, baud_rate_mismatch |
+| Reconfiguration | reconfig_on_the_fly |
+| Random / stress | cross_config_random, full_duplex_stress |
 
-</details>
+For example, `data_width` is the test `uart_data_width_test` in `testcases/uart_data_width_test.sv`.
 
 ## 6. Key Findings During Debug
 
@@ -179,6 +172,32 @@ Used time         : 42s
 ```
 
 The full report with one line per test is in [`sim/regress.rpt`](sim/regress.rpt).
+
+### Waveform Examples
+
+**1. One 8N1 frame at 115200 baud** (`uart_bit_order_test`, data 0x96)
+
+<!-- ![8N1 frame at 115200](docs/img/waveform_8n1_115200.png) -->
+
+*Start bit, 8 data bits LSB first (0 1 1 0 1 0 0 1), stop bit. The frame lasts 86.8 µs.*
+
+**2. Both directions at the same time** (`uart_full_duplex_overlap_test`)
+
+<!-- ![Full-duplex overlap](docs/img/waveform_full_duplex_overlap.png) -->
+
+*`lhs_if/tx` and `rhs_if/tx` carry different frames at the same time.*
+
+**3. Random gaps between frames** (`uart_full_duplex_random_test`, seed 444792)
+
+<!-- ![Random gaps](docs/img/waveform_full_duplex_random.png) -->
+
+*The idle time between frames varies from 0 to 3 bit times in each direction.*
+
+**4. Baud rate change between frames** (`uart_reconfig_on_the_fly_test`)
+
+<!-- ![Reconfiguration](docs/img/waveform_reconfig.png) -->
+
+*Frames before the change are 8N1 at 9600 baud, frames after are 7E2 at 115200 baud.*
 
 ## 8. How to Run
 
