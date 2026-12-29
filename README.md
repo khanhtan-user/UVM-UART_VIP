@@ -202,12 +202,16 @@ The full report with one line per test is in [`sim/regress.rpt`](sim/regress.rpt
 **3. Random gaps between frames** (`uart_full_duplex_random_test`, seed 444792)
 
 <!-- ![Random gaps](docs/img/waveform_full_duplex_random.png) -->
+<img width="803" height="335" alt="image" src="https://github.com/user-attachments/assets/61ed52c5-ef51-4308-b772-40425df2c486" />
+
 
 *The idle time between frames varies from 0 to 3 bit times in each direction.*
 
 **4. Baud rate change between frames** (`uart_reconfig_on_the_fly_test`)
 
 <!-- ![Reconfiguration](docs/img/waveform_reconfig.png) -->
+<img width="800" height="342" alt="image" src="https://github.com/user-attachments/assets/e199e326-0db6-423a-91da-56118d48467f" />
+
 
 *Frames before the change are 8N1 at 9600 baud, frames after are 7E2 at 115200 baud.*
 
