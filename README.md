@@ -24,6 +24,8 @@ The DUT has no UART logic. Every test therefore verifies the **VIP itself**: whe
 
 ```text
 UART_VIP/
+├── docs/
+│   └── UART_VIP_Vplan.xlsx          # Verification plan (23 test items)
 ├── src/
 │   ├── rtl/
 │   │   └── uart_dut.sv              # DUT: pass-through with crossed wires
