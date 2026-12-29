@@ -160,13 +160,35 @@ The full report with one line per test is in [`report/regress.rpt`](report/regre
 
 **Timing reference** (one bit = 1 / baud rate)
 
-| Baud rate | 1 bit | 8N1 frame (10 bits) | 7E2 frame (11 bits) |
-|---|---|---|---|
-| 4800 | 208 333 ns | 2083.33 µs | 2291.67 µs |
-| 9600 | 104 167 ns | 1041.67 µs | 1145.83 µs |
-| 19200 | 52 083 ns | 520.83 µs | 572.92 µs |
-| 57600 | 17 361 ns | 173.61 µs | 190.97 µs |
-| 115200 | 8 681 ns | 86.81 µs | 95.49 µs |
+Frame notation is `<data bits><parity><stop bits>`:
+- **Data bits**: 5 to 9.
+- **Parity**: `N` = none, `O` = odd, `E` = even.
+- **Stop bits**: 1 or 2.
+
+Example: `5N1` is 5 data bits, no parity, 1 stop bit. `7E2` is 7 data bits, even parity, 2 stop bits.
+
+Frame length in bits = 1 start bit + data bits + 1 parity bit (if any) + stop bits.
+
+| Format | Meaning | Bits per frame |
+|---|---|---|
+| 5N1 | 5 data, no parity, 1 stop | 1 + 5 + 0 + 1 = 7 |
+| 8N1 | 8 data, no parity, 1 stop (default) | 1 + 8 + 0 + 1 = 10 |
+| 8E1 | 8 data, even parity, 1 stop | 1 + 8 + 1 + 1 = 11 |
+| 7E2 | 7 data, even parity, 2 stop | 1 + 7 + 1 + 2 = 11 |
+| 9N2 | 9 data, no parity, 2 stop | 1 + 9 + 0 + 2 = 12 |
+| 8E2 | 8 data, even parity, 2 stop | 1 + 8 + 1 + 2 = 12 |
+
+Frame length in µs:
+
+| Baud rate | 1 bit | 5N1 (7 bits) | 8N1 (10 bits) | 8E1 / 7E2 (11 bits) | 9N2 / 8E2 (12 bits) |
+|---|---|---|---|---|---|
+| 4800 | 208 333 ns | 1458.33 | 2083.33 | 2291.67 | 2500.00 |
+| 9600 | 104 167 ns | 729.17 | 1041.67 | 1145.83 | 1250.00 |
+| 19200 | 52 083 ns | 364.58 | 520.83 | 572.92 | 625.00 |
+| 57600 | 17 361 ns | 121.53 | 173.61 | 190.97 | 208.33 |
+| 115200 | 8 681 ns | 60.76 | 86.81 | 95.49 | 104.17 |
+
+The driver rounds one bit time to 1 ns (timescale 1us/1ns), so a frame measured on the waveform can differ from this table by a few ns.
 
 ### Waveform Examples
 
