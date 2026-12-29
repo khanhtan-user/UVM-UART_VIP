@@ -70,7 +70,8 @@ UART_VIP/
 
 *Figure 1. Main VIP component: the agent (sequencer, driver, monitor) with its configuration, plus the transaction and the interface.*
 
-<img width="699" height="347" alt="Testbench structure" src="https://github.com/user-attachments/assets/1a756cd9-9db3-4fa7-a8a9-d915efd8768c" />
+<img width="702" height="367" alt="image" src="https://github.com/user-attachments/assets/9ba0cedc-8880-430a-90c9-1591b2e31527" />
+
 
 *Figure 2. Testbench structure used to validate the VIP: test, environment with two agents and the scoreboard, the two interfaces and the DUT.*
 
