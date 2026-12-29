@@ -73,7 +73,8 @@ UART_VIP/
 <!-- Add your own drawing here (draw.io, PowerPoint...). Put the image in docs/img/ and remove the comment marks.
 ![VIP component diagram](docs/img/vip_components.png)
 *Main VIP components: agent (sequencer, driver, monitor), configuration, transaction and interface.*
--->
+-->   <img width="539" height="395" alt="image" src="https://github.com/user-attachments/assets/b56fe48e-d3cd-4627-a567-7b019745ce54" />
+
 
 ```text
                      uart_base_test (test)
@@ -94,7 +95,8 @@ UART_VIP/
 <!-- Add your own testbench drawing here.
 ![Testbench structure](docs/img/testbench_structure.png)
 *Testbench: test, env, two agents, scoreboard, interfaces and DUT.*
--->
+--> <img width="699" height="347" alt="image" src="https://github.com/user-attachments/assets/1a756cd9-9db3-4fa7-a8a9-d915efd8768c" />
+
 
 | Component | File | Responsibility |
 |---|---|---|
