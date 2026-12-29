@@ -275,7 +275,7 @@ A test passes when its log contains `TEST PASSED`.
 | **Cohort**     | 2024 – 2028                                       |
 | **Type**       | Individual Project                                |
 | **Training:**  |    ICTC Training Center                           |
-| **GitHub:** [khanhtan-user](https://github.com/khanhtan-user)      |
+| **GitHub:**    |[khanhtan-user](https://github.com/khanhtan-user)  |
 
 **Credits**
 - The environment structure (Makefile, `regress.pl`, `regress.cfg`, file lists, base test and packages) is based on the course template .
