@@ -267,11 +267,16 @@ A test passes when its log contains `TEST PASSED`.
 
 ## 10. Author and Credits
 
-| Information | Details |
-|---|---|
-| **Full name** | Trần Hồ Khánh Tân |
-| **University** | FPT University |
-| **Project** | Project 2: Develop and validate UART VIP |
-| **Training** | ICTC |
+| Information | Details                                              |
+|-------------|------------------------------------------------------|
+| **Full name**  | Trần Hồ Khánh Tân                                 |
+| **University** | FPT University                                    |
+| **Major**      | Semiconductor IC Design                           |
+| **Cohort**     | 2024 – 2028                                       |
+| **Type**       | Individual Project                                |
+| **Training:**  |    ICTC Training Center                           |
+| **GitHub:** [khanhtan-user](https://github.com/khanhtan-user)      |
 
-The environment structure (Makefile, `regress.pl`, `regress.cfg`, file lists, base test and packages) is based on the course template by Huy Nguyen. The tests, sequences usage, regression list and documentation are my own work.
+**Credits**
+- The environment structure (Makefile, `regress.pl`, `regress.cfg`, file lists, base test and packages) is based on the course template .
+- The tests, sequences usage, regression list and documentation are my own work.
