@@ -3,10 +3,9 @@
 A UVM-1.2 verification IP for UART, built from two configurable agents (LHS and RHS), a scoreboard and a self-checking test suite.
 The VIP supports 5 to 9 data bits, none/odd/even parity, 1 or 2 stop bits and programmable baud rate, and it was validated with 23 tests and an automated regression.
 
-
 ## 1. Project Overview
 
-The DUT (`rtl/uart_dut.sv`) is a pure pass-through with crossed wires, so the two VIP agents talk to each other:
+The DUT (`src/rtl/uart_dut.sv`) is a pure pass-through with crossed wires, so the two VIP agents talk to each other:
 
 ```text
 assign tx_lhs = rx_rhs;
@@ -18,10 +17,8 @@ The DUT has no UART logic. Every test therefore verifies the **VIP itself**: whe
 **Key points**
 - 23 tests cover every row of the verification plan, from basic frames to error injection, reconfiguration and stress.
 - Each test is self-checking and prints `TEST PASSED` only when its own pass condition holds.
-- A Perl regression runs all tests with random seeds and writes `sim/regress.rpt` (23 / 23 passed).
+- A Perl regression runs all tests with random seeds and writes `regress.rpt` (23 / 23 passed, copy in `report/regress.rpt`).
 - Error tests (parity, framing, baud mismatch) check that the VIP **reports** the error, not only that the data is correct.
-
-## 2. Repository Structure
 
 ## 2. Repository Structure
 
@@ -61,42 +58,21 @@ UART_VIP/
 │       ├── project_env.bash         # Environment setup
 │       ├── regress.cfg              # Test list for the regression
 │       └── regress.pl               # Regression runner and report
-├── docs/
-│   └── img/                         # Architecture diagrams and waveform screenshots
 ├── report/
 │   └── regress.rpt                  # Latest regression report (23/23 passed)
 ├── .gitignore
 └── README.md
 ```
+
 ## 3. VIP Architecture
 
-<!-- Add your own drawing here (draw.io, PowerPoint...). Put the image in docs/img/ and remove the comment marks.
-![VIP component diagram](docs/img/vip_components.png)
-*Main VIP components: agent (sequencer, driver, monitor), configuration, transaction and interface.*
--->   <img width="539" height="395" alt="image" src="https://github.com/user-attachments/assets/b56fe48e-d3cd-4627-a567-7b019745ce54" />
+<img width="539" height="395" alt="Main VIP component" src="https://github.com/user-attachments/assets/b56fe48e-d3cd-4627-a567-7b019745ce54" />
 
+*Figure 1. Main VIP component: the agent (sequencer, driver, monitor) with its configuration, plus the transaction and the interface.*
 
-```text
-                     uart_base_test (test)
-                            |
-                        uart_env
-        +-------------------+--------------------+
-        |                   |                    |
-   lhs_agt              rhs_agt             uart_scoreboard
- (sequencer,          (sequencer,            (send_q / recv_q)
-  driver,              driver,
-  monitor)             monitor)
-        |                   |
-     lhs_if              rhs_if
-        |                   |
-        +----- uart_dut ----+   (crossed wires)
-```
+<img width="699" height="347" alt="Testbench structure" src="https://github.com/user-attachments/assets/1a756cd9-9db3-4fa7-a8a9-d915efd8768c" />
 
-<!-- Add your own testbench drawing here.
-![Testbench structure](docs/img/testbench_structure.png)
-*Testbench: test, env, two agents, scoreboard, interfaces and DUT.*
---> <img width="699" height="347" alt="image" src="https://github.com/user-attachments/assets/1a756cd9-9db3-4fa7-a8a9-d915efd8768c" />
-
+*Figure 2. Testbench structure used to validate the VIP: test, environment with two agents and the scoreboard, the two interfaces and the DUT.*
 
 | Component | File | Responsibility |
 |---|---|---|
@@ -142,7 +118,7 @@ UART_VIP/
 | Reconfiguration | reconfig_on_the_fly |
 | Random / stress | cross_config_random, full_duplex_stress |
 
-For example, `data_width` is the test `uart_data_width_test` in `testcases/uart_data_width_test.sv`.
+For example, `data_width` is the test `uart_data_width_test` in `src/testcases/uart_data_width_test.sv`.
 
 ## 6. Key Findings During Debug
 
@@ -180,40 +156,43 @@ Unknown           : 0
 Used time         : 42s
 ```
 
-The full report with one line per test is in [`sim/regress.rpt`](sim/regress.rpt).
+The full report with one line per test is in [`report/regress.rpt`](report/regress.rpt).
+
+**Timing reference** (one bit = 1 / baud rate)
+
+| Baud rate | 1 bit | 8N1 frame (10 bits) | 7E2 frame (11 bits) |
+|---|---|---|---|
+| 4800 | 208 333 ns | 2083.33 µs | 2291.67 µs |
+| 9600 | 104 167 ns | 1041.67 µs | 1145.83 µs |
+| 19200 | 52 083 ns | 520.83 µs | 572.92 µs |
+| 57600 | 17 361 ns | 173.61 µs | 190.97 µs |
+| 115200 | 8 681 ns | 86.81 µs | 95.49 µs |
 
 ### Waveform Examples
 
 **1. One 8N1 frame at 115200 baud** (`uart_bit_order_test`, data 0x96)
 
-<!-- ![8N1 frame at 115200](docs/img/waveform_8n1_115200.png) -->
-<img width="803" height="344" alt="image" src="https://github.com/user-attachments/assets/13bdaa01-46f0-49fc-be9b-529c916aead6" />
+<img width="803" height="344" alt="8N1 frame at 115200" src="https://github.com/user-attachments/assets/13bdaa01-46f0-49fc-be9b-529c916aead6" />
 
-
-*Start bit, 8 data bits LSB first (0 1 1 0 1 0 0 1), stop bit. The frame lasts 86.8 µs ( for example in the waveform : 43409ns - 34724ns = 8685ns) .*
+*Start bit, 8 data bits LSB first (0 1 1 0 1 0 0 1), stop bit. One bit lasts about 8.68 µs (43409 ns − 34724 ns = 8685 ns on the cursors), so the 10-bit frame lasts about 86.8 µs.*
 
 **2. Both directions at the same time** (`uart_full_duplex_overlap_test`)
 
-<!-- ![Full-duplex overlap](docs/img/waveform_full_duplex_overlap.png) -->
-<img width="794" height="320" alt="image" src="https://github.com/user-attachments/assets/8116a4ad-82ad-4fb4-8aa0-8bf7084813cd" />
+<img width="794" height="320" alt="Full-duplex overlap" src="https://github.com/user-attachments/assets/8116a4ad-82ad-4fb4-8aa0-8bf7084813cd" />
 
-*`lhs_if/tx` and `rhs_if/tx` carry different frames at the same time.*
+*`lhs_if/tx` and `rhs_if/tx` carry different frames (0x96 and 0x53) at the same time.*
 
-**3. Random gaps between frames** (`uart_full_duplex_random_test`, seed 444792)
+**3. Random gaps between frames** (`uart_full_duplex_random_test`)
 
-<!-- ![Random gaps](docs/img/waveform_full_duplex_random.png) -->
-<img width="803" height="335" alt="image" src="https://github.com/user-attachments/assets/61ed52c5-ef51-4308-b772-40425df2c486" />
+<img width="803" height="335" alt="Random gaps" src="https://github.com/user-attachments/assets/61ed52c5-ef51-4308-b772-40425df2c486" />
 
-
-*The idle time between frames varies from 0 to 3 bit times in each direction.*
+*The idle time between frames varies from 0 to 3 bit times in each direction. The seed of the run is printed in the log.*
 
 **4. Baud rate change between frames** (`uart_reconfig_on_the_fly_test`)
 
-<!-- ![Reconfiguration](docs/img/waveform_reconfig.png) -->
-<img width="800" height="342" alt="image" src="https://github.com/user-attachments/assets/e199e326-0db6-423a-91da-56118d48467f" />
+<img width="800" height="342" alt="Reconfiguration" src="https://github.com/user-attachments/assets/e199e326-0db6-423a-91da-56118d48467f" />
 
-
-*Frames before the change are 8N1 at 9600 baud, frames after are 7E2 at 115200 baud.*
+*First 10 frames: 8N1 at 9600 baud (about 14.6 ms). Next 10 frames: 7E2 at 115200 baud (about 95.5 µs per frame).*
 
 ## 8. How to Run
 
@@ -227,7 +206,7 @@ The full report with one line per test is in [`sim/regress.rpt`](sim/regress.rpt
 **Commands**
 
 ```bash
-cd sim
+cd src/sim
 source project_env.bash
 
 # 1. Compile design and testbench
@@ -243,8 +222,9 @@ make wave
 
 # 4. Run the full regression, then read the report
 rm -f log/*            # old logs would be counted in the report
-./regress.pl
+./regress.pl           # or: perl regress.pl
 cat regress.rpt
+cp regress.rpt ../../report/regress.rpt   # keep a copy of the latest report
 
 # 5. Re-generate the report only
 perl regress.pl -r
@@ -253,7 +233,7 @@ perl regress.pl -r
 make clean
 ```
 
-Logs are stored in `sim/log/` as `<test>_<seed>.log`; `sim/run.log` points to the latest one.
+Logs are stored in `src/sim/log/` as `<test>_<seed>.log`; `run.log` points to the latest one.
 A test passes when its log contains `TEST PASSED`.
 `regress.cfg` is only an input file for `regress.pl`; do not execute it.
 
