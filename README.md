@@ -187,8 +187,10 @@ The full report with one line per test is in [`sim/regress.rpt`](sim/regress.rpt
 **1. One 8N1 frame at 115200 baud** (`uart_bit_order_test`, data 0x96)
 
 <!-- ![8N1 frame at 115200](docs/img/waveform_8n1_115200.png) -->
+<img width="803" height="344" alt="image" src="https://github.com/user-attachments/assets/13bdaa01-46f0-49fc-be9b-529c916aead6" />
 
-*Start bit, 8 data bits LSB first (0 1 1 0 1 0 0 1), stop bit. The frame lasts 86.8 µs.*
+
+*Start bit, 8 data bits LSB first (0 1 1 0 1 0 0 1), stop bit. The frame lasts 86.8 µs ( for example in the waveform : 43409ns - 34724ns = 8685ns) .*
 
 **2. Both directions at the same time** (`uart_full_duplex_overlap_test`)
 
