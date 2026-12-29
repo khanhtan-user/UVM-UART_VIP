@@ -195,6 +195,7 @@ The full report with one line per test is in [`sim/regress.rpt`](sim/regress.rpt
 **2. Both directions at the same time** (`uart_full_duplex_overlap_test`)
 
 <!-- ![Full-duplex overlap](docs/img/waveform_full_duplex_overlap.png) -->
+<img width="794" height="320" alt="image" src="https://github.com/user-attachments/assets/8116a4ad-82ad-4fb4-8aa0-8bf7084813cd" />
 
 *`lhs_if/tx` and `rhs_if/tx` carry different frames at the same time.*
 
