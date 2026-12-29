@@ -214,7 +214,7 @@ The driver rounds one bit time to 1 ns (timescale 1us/1ns), so a frame measured 
 
 <img width="800" height="342" alt="Reconfiguration" src="https://github.com/user-attachments/assets/e199e326-0db6-423a-91da-56118d48467f" />
 
-*First 10 frames: 8N1 at 9600 baud (about 14.6 ms). Next 10 frames: 7E2 at 115200 baud (about 95.5 µs per frame).*
+*Phase 1 (0 to about 14.6 ms): 8N1 at 9600 baud, 5 frames from LHS then 5 frames from RHS, with idle time in between. Phase 2 (about 14.6 to 15.7 ms): after the baud rate and frame format are changed on the fly, 7E2 at 115200 baud, again 5 frames from LHS then 5 from RHS, about 95.5 µs per frame. The dense groups on the right are phase 2.*
 
 ## 8. How to Run
 
