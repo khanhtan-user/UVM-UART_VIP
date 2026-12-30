@@ -297,10 +297,10 @@ A test passes when its log contains `TEST PASSED`.
 | **University** | FPT University                                    |
 | **Major**      | Semiconductor IC Design                           |
 | **Cohort**     | 2024 – 2028                                       |
-| **Type**       | Individual Project                                |
-| **Training:**  |    ICTC Training Center                           |
+| **Type**       | Course project (individual)                       |
+| **Training**  |    ICTC Training Center                           |
 | **GitHub:**    |[khanhtan-user](https://github.com/khanhtan-user)  |
 
 **Credits**
-- The environment structure (Makefile, `regress.pl`, `regress.cfg`, file lists, and packages(env_pkg,test_pkg,seq_pkg)) and rtl is based on the course template .
-- The tests, sequences usage, regression list,  and documentation are my own work.
+- The environment structure (Makefile, `regress.pl`, `regress.cfg`, file lists, and packages(env_pkg,test_pkg,seq_pkg)), testbench.sv and rtl is based on the course template .
+- The tests, sequences usage, regression list, env,scoreboard, uart_vip and documentation are my own work.
