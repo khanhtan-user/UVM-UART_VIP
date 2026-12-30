@@ -25,47 +25,68 @@ The DUT has no UART logic. Every test therefore verifies the **VIP itself**: whe
 ```text
 UART_VIP/
 ├── docs/
-│   └── UART_VIP_Vplan.xlsx          # Verification plan (23 test items)
+│   └── UART_VIP_Vplan.xlsx                  # Verification plan (23 test items)
 ├── src/
 │   ├── rtl/
-│   │   └── uart_dut.sv              # DUT: pass-through with crossed wires
-│   ├── uart_vip/                    # The VIP
-│   │   ├── uart_pkg.sv              # Package that includes all VIP files
-│   │   ├── uart_if.sv               # Interface (tx, rx)
-│   │   ├── uart_define.sv           # Macros (data width limits)
-│   │   ├── uart_configuration.sv    # Baud, data width, parity, stop bits
-│   │   ├── uart_transaction.sv      # Sequence item (direction, data)
-│   │   ├── uart_driver.sv           # Builds a frame on tx
-│   │   ├── uart_monitor.sv          # Decodes frames on tx and rx
+│   │   └── uart_dut.sv                      # DUT: pass-through with crossed wires
+│   ├── uart_vip/                            # The VIP
+│   │   ├── uart_pkg.sv                      # Package that includes all VIP files
+│   │   ├── uart_if.sv                       # Interface (tx, rx)
+│   │   ├── uart_define.sv                   # Macros (data width limits)
+│   │   ├── uart_configuration.sv            # Baud, data width, parity, stop bits
+│   │   ├── uart_transaction.sv              # Sequence item (direction, data)
+│   │   ├── uart_driver.sv                   # Builds a frame on tx
+│   │   ├── uart_monitor.sv                  # Decodes frames on tx and rx
 │   │   ├── uart_sequencer.sv
-│   │   ├── uart_agent.sv            # Active or passive agent
+│   │   ├── uart_agent.sv                    # Active or passive agent
 │   │   └── uart_vip.f
 │   ├── tb/
 │   │   ├── env_pkg.sv
-│   │   ├── uart_env.sv              # 2 agents + scoreboard
-│   │   ├── uart_scoreboard.sv       # Data checker
-│   │   └── testbench.sv             # Top module
+│   │   ├── uart_env.sv                      # 2 agents + scoreboard
+│   │   ├── uart_scoreboard.sv               # Data checker
+│   │   └── testbench.sv                     # Top module
 │   ├── sequences/
 │   │   ├── seq_pkg.sv
-│   │   ├── uart_send_sequence.sv        # N random or fixed frames
-│   │   └── uart_data_list_sequence.sv   # Sends an explicit list of values
+│   │   ├── uart_send_sequence.sv            # N random or fixed frames
+│   │   └── uart_data_list_sequence.sv       # Sends an explicit list of values
 │   ├── testcases/
 │   │   ├── test_pkg.sv
-│   │   ├── uart_base_test.sv        # Unmodified base test from the template
-│   │   ├── uart_send_test.sv        # Template example (not in regression)
-│   │   └── uart_*_test.sv           # 23 tests (see section 5)
+│   │   ├── uart_base_test.sv                # Unmodified base test from the template
+│   │   ├── uart_send_test.sv                # Template example (not in regression)
+│   │   ├── uart_basic_test.sv
+│   │   ├── uart_passive_agent_monitor_test.sv
+│   │   ├── uart_bit_order_test.sv
+│   │   ├── uart_data_width_test.sv
+│   │   ├── uart_data_9bit_test.sv
+│   │   ├── uart_parity_mode_test.sv
+│   │   ├── uart_parity_width_mask_test.sv
+│   │   ├── uart_stop_bit_test.sv
+│   │   ├── uart_frame_length_corner_test.sv
+│   │   ├── uart_data_pattern_test.sv
+│   │   ├── uart_baud_rate_sweep_test.sv
+│   │   ├── uart_frame_baud_cross_test.sv
+│   │   ├── uart_one_direction_test.sv
+│   │   ├── uart_full_duplex_overlap_test.sv
+│   │   ├── uart_back_to_back_test.sv
+│   │   ├── uart_inter_frame_idle_test.sv
+│   │   ├── uart_full_duplex_random_test.sv
+│   │   ├── uart_parity_error_test.sv
+│   │   ├── uart_framing_error_test.sv
+│   │   ├── uart_baud_rate_mismatch_test.sv
+│   │   ├── uart_reconfig_on_the_fly_test.sv
+│   │   ├── uart_cross_config_random_test.sv
+│   │   └── uart_full_duplex_stress_test.sv
 │   └── sim/
-│       ├── Makefile                 # build / run / wave / clean
-│       ├── compile.f  rtl.f  tb.f   # File lists
-│       ├── project_env.bash         # Environment setup
-│       ├── regress.cfg              # Test list for the regression
-│       └── regress.pl               # Regression runner and report
+│       ├── Makefile                         # build / run / wave / clean
+│       ├── compile.f  rtl.f  tb.f           # File lists
+│       ├── project_env.bash                 # Environment setup
+│       ├── regress.cfg                      # Test list for the regression
+│       └── regress.pl                       # Regression runner and report
 ├── report/
-│   └── regress.rpt                  # Latest regression report (23/23 passed)
+│   └── regress.rpt                          # Latest regression report (23/23 passed)
 ├── .gitignore
 └── README.md
 ```
-
 ## 3. VIP Architecture
 
 <img width="539" height="395" alt="Main VIP component" src="https://github.com/user-attachments/assets/b56fe48e-d3cd-4627-a567-7b019745ce54" />
