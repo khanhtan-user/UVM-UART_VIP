@@ -302,5 +302,5 @@ A test passes when its log contains `TEST PASSED`.
 | **GitHub:**    |[khanhtan-user](https://github.com/khanhtan-user)  |
 
 **Credits**
-- The environment structure (Makefile, `regress.pl`, `regress.cfg`, file lists, base test and packages) is based on the course template .
-- The tests, sequences usage, regression list and documentation are my own work.
+- The environment structure (Makefile, `regress.pl`, `regress.cfg`, file lists, and packages(env_pkg,test_pkg,seq_pkg)) and rtl is based on the course template .
+- The tests, sequences usage, regression list,  and documentation are my own work.
